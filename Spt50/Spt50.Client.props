@@ -1,0 +1,50 @@
+<Project>
+  <!-- SPT 5.0 (IL2CPP, BepInEx 6) client mods: common build settings. Compiles against SPT's NuGet references, no game install needed. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DefineConstants>$(DefineConstants);SPT5</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.*" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="EscapeFromTushonka.GameLibs" Version="1.3.5.1-*" PrivateAssets="all" />
+    <PackageReference Include="SPTushonka.Modules" Version="5.0.0-pre.*" PrivateAssets="all" />
+    <!-- Optional local porting checker: pass its path with the SPT50_CHECKER environment variable -->
+    <Analyzer Include="$(SPT50_CHECKER)" Condition="'$(SPT50_CHECKER)' != '' AND Exists('$(SPT50_CHECKER)')" />
+  </ItemGroup>
+
+  <!--
+    Il2CppInterop refuses to register two classes with the same full name, even from different DLLs. PluginRunner is compiled into
+    every mod, so it is compiled under a namespace made from the mod's assembly name; code keeps writing plain PluginRunner.
+  -->
+  <Target Name="Spt50UniquePluginRunner" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <_Spt50Id>Spt50.$([System.Text.RegularExpressions.Regex]::Replace('$(AssemblyName)', '[^A-Za-z0-9]', '_'))</_Spt50Id>
+      <_Spt50Runner>$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))PluginRunner.g.cs</_Spt50Runner>
+      <_Spt50Text>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)PluginRunner.cs').Replace('namespace Spt50', 'namespace $(_Spt50Id)'))</_Spt50Text>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_Spt50Runner)" Lines="global using PluginRunner = $(_Spt50Id).PluginRunner%3B;$([MSBuild]::Escape('$(_Spt50Text)'))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Remove="@(Compile)" Condition="'%(Filename)%(Extension)' == 'PluginRunner.cs'" />
+      <Compile Include="$(_Spt50Runner)" />
+    </ItemGroup>
+  </Target>
+
+  <!--
+    Client-only mods: set PluginDir (path inside the game folder) and every Release build also writes release/<name>-<version>.zip,
+    laid out to be extracted straight into the game folder. Extra files: <PluginFile Include="..." />. Skip with -p:SkipPackage=true.
+  -->
+  <Target Name="Spt50Package" AfterTargets="Build" Condition="'$(PluginDir)' != '' AND '$(Configuration)' == 'Release' AND '$(SkipPackage)' != 'true'">
+    <PropertyGroup>
+      <_Spt50Stage>$(MSBuildProjectDirectory)/obj/package/</_Spt50Stage>
+      <_Spt50Out>$(MSBuildThisFileDirectory)../release/</_Spt50Out>
+    </PropertyGroup>
+    <RemoveDir Directories="$(_Spt50Stage)" />
+    <Copy SourceFiles="$(TargetPath);@(PluginFile)" DestinationFolder="$(_Spt50Stage)$(PluginDir)" />
+    <MakeDir Directories="$(_Spt50Out)" />
+    <ZipDirectory SourceDirectory="$(_Spt50Stage)" DestinationFile="$(_Spt50Out)$(AssemblyName)-$(Version).zip" Overwrite="true" />
+  </Target>
+</Project>
