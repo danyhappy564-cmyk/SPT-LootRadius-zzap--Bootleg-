@@ -29,6 +29,8 @@ Opening your inventory in a raid gathers **nearby loose items into a panel on th
 
 Current baseline: **SPT 5.0**. Client only (no server mod).
 
+On SPT 4.1, use the [previous release (4.1)](https://github.com/danyhappy564-cmyk/SPT-LootRadius-zzap--Bootleg-/releases/tag/4.1). Its source is on the [`4.1` branch](https://github.com/danyhappy564-cmyk/SPT-LootRadius-zzap--Bootleg-/tree/refs/heads/4.1).
+
 > **Original author · Original repository**
 > **DrakiaXYZ** — https://github.com/DrakiaXYZ/SPT-LootRadius
 >

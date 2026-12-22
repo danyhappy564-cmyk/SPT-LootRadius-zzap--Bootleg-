@@ -29,6 +29,8 @@
 
 현재 기준 **SPT 5.0**. 클라이언트 전용입니다(서버 모드 없음).
 
+SPT 4.1을 쓰시면 [이전 판(4.1)](https://github.com/danyhappy564-cmyk/SPT-LootRadius-zzap--Bootleg-/releases/tag/4.1)을 받으십시오. 소스는 [`4.1` 브랜치](https://github.com/danyhappy564-cmyk/SPT-LootRadius-zzap--Bootleg-/tree/refs/heads/4.1)에 있습니다.
+
 > **원작자 · 원본**
 > **DrakiaXYZ** — https://github.com/DrakiaXYZ/SPT-LootRadius
 >
