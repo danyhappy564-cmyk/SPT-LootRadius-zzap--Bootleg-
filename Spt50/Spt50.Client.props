@@ -11,7 +11,7 @@
   <ItemGroup>
     <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.*" IncludeAssets="compile" PrivateAssets="all" />
     <PackageReference Include="EscapeFromTushonka.GameLibs" Version="1.3.5.1-*" PrivateAssets="all" />
-    <PackageReference Include="SPTushonka.Modules" Version="5.0.0-pre.*" PrivateAssets="all" />
+    <PackageReference Include="SPTushonka.Modules" Version="5.0.0" PrivateAssets="all" />
     <!-- Optional local porting checker: pass its path with the SPT50_CHECKER environment variable -->
     <Analyzer Include="$(SPT50_CHECKER)" Condition="'$(SPT50_CHECKER)' != '' AND Exists('$(SPT50_CHECKER)')" />
   </ItemGroup>
